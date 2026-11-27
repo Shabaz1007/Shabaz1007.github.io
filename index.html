@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shabaz Ahmed – 3D Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: motorsport precision: black garage floor, rosso corsa, nothing wasted.
+   IDEA: a pit-wall telemetry view of his robot's run: you scroll, the robot drives, the camera chases it.
+   PICTURE: a live 3D model of the 30 m x 20 m hospital he simulated, walls and furniture, with the robot and its red trail.
+   COLOUR and TYPE: pure black, ferrari red #D40000 with #FF2800 for light, white text; Saira Condensed headings, Inter text.
+   LAYOUT: pinned 3D hero for three screens of scroll, then projects as tilting panels, skills, timeline, contact. */
+:root{--bk:#000;--p1:#0E0E0E;--p2:#161616;--line:#2A2A2A;--red:#D40000;--glow:#FF2800;--ink:#F5F5F5;--soft:#A8A8A8;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bk);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed",system-ui,sans-serif;line-height:1.02;text-wrap:balance;margin:0;font-weight:800}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--glow);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(56px,8vw,110px) max(5vw,18px);overflow-x:clip}
+
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--red);transform-origin:0 50%;transform:scaleX(0);z-index:20;box-shadow:0 0 12px var(--glow)}
+nav{position:fixed;top:0;left:0;right:0;z-index:15;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.solid{background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:14px max(5vw,18px);flex-wrap:wrap}
+nav .me{font:800 20px "Saira Condensed",sans-serif;text-decoration:none;margin-right:auto}
+nav .me i{display:inline-block;width:10px;height:10px;background:var(--red);margin-right:8px;transform:skewX(-18deg)}
+nav .links{display:flex;gap:2px;flex-wrap:wrap}
+nav .links a{text-decoration:none;font-size:15px;padding:8px 12px;border-radius:6px;color:#CFCFCF}
+nav .links a:hover,nav .links a.on{color:#fff;background:rgba(212,0,0,.22)}
+
+/* 3D hero */
+#hero{height:320vh;position:relative}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 80% at 50% 100%,#2A0000 0%,#000 60%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:absolute;inset:0;display:grid;align-content:end;padding:0 max(5vw,18px) clamp(28px,6vh,64px);pointer-events:none}
+.over .wrap{width:100%}
+.title{transition:opacity .2s}
+.title h1{font-size:clamp(56px,10vw,138px);letter-spacing:-.01em;text-transform:none}
+.title h1 span{color:var(--red)}
+.title p{font-size:clamp(17px,2vw,22px);color:#DADADA;max-width:40ch;margin:10px 0 18px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;pointer-events:auto}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;font-weight:600;font-size:15px;text-decoration:none;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:filter .2s}
+.btn.main{background:var(--red);color:#fff}
+.btn.ghost{background:#1E1E1E;color:#fff}
+.btn:hover{filter:brightness(1.2)}
+.hud{position:absolute;top:84px;right:max(5vw,18px);width:min(360px,calc(100% - 36px));background:rgba(10,10,10,.78);border:1px solid var(--line);border-left:3px solid var(--red);padding:14px 16px;font-size:14px;opacity:0;transform:translateY(-10px);transition:opacity .4s,transform .4s;pointer-events:none}
+.hud.show{opacity:1;transform:none}
+.hud b{display:block;font:700 22px "Saira Condensed",sans-serif;color:#fff;margin-bottom:2px}
+.hud .row{display:flex;justify-content:space-between;gap:10px;color:var(--soft);border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.hud .row span:last-child{color:#fff;font-variant-numeric:tabular-nums;text-align:right}.hud .row span:first-child{white-space:nowrap}
+.bar{height:4px;background:#2A2A2A;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--red);box-shadow:0 0 8px var(--glow)}
+.cue{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:13px;color:#BDBDBD;transition:opacity .3s}
+.nogl{position:absolute;top:96px;left:max(5vw,18px);color:var(--soft);display:none}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(40px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+.sec-head{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:12px 40px;margin-bottom:34px;align-items:end}
+.sec-head h2{font-size:clamp(40px,5vw,64px)}
+.sec-head h2::after{content:"";display:block;width:56px;height:5px;background:var(--red);margin-top:10px;transform:skewX(-20deg)}
+.sec-head p{margin:0;color:var(--soft);max-width:62ch}
+.about p{max-width:68ch;margin:0 0 14px;font-size:18px;color:#E2E2E2}
+
+/* tilt panels */
+.stage{perspective:1200px}
+.proj{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);background:linear-gradient(160deg,#141414,#0A0A0A);border:1px solid var(--line);margin-bottom:26px;transform-style:preserve-3d;transition:transform .25s ease-out,box-shadow .3s;will-change:transform}
+.proj:hover{box-shadow:0 30px 80px rgba(212,0,0,.18),0 0 0 1px rgba(212,0,0,.5)}
+.proj .txt{padding:clamp(22px,3vw,40px)}
+.proj h3{font-size:clamp(28px,3vw,38px)}
+.proj .kind{color:var(--glow);font-weight:600;font-size:15px;margin:8px 0 16px}
+.proj ul{margin:0;padding-left:20px}
+.proj li{margin:0 0 9px;color:#DEDEDE}
+.proj li::marker{color:var(--red)}
+.facts{background:var(--red);color:#fff;padding:clamp(22px,3vw,40px);display:grid;align-content:center;gap:22px}
+.fact b{display:block;font:800 clamp(40px,4.4vw,60px)/.95 "Saira Condensed",sans-serif}
+.fact>span{color:#FFE0DC;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tags span{font-size:14px;padding:5px 11px;background:#1E1E1E;border:1px solid #333}
+.ladder{background:#0A0A0A;border-left:1px solid var(--line);padding:clamp(18px,2.6vw,30px);display:grid;place-items:center}
+.ladder svg{width:100%;max-width:360px;height:auto}
+.ladder .w{stroke:#555;transition:stroke .4s,filter .4s}
+.ladder.in .w.e1{stroke:var(--glow);transition-delay:.2s}.ladder.in .w.e2{stroke:var(--glow);transition-delay:.6s}.ladder.in .w.e3{stroke:var(--glow);transition-delay:1s}
+.ladder.in .w.e1,.ladder.in .w.e2,.ladder.in .w.e3{filter:drop-shadow(0 0 3px #FF2800)}
+.ladder .coil{fill:transparent;transition:fill .4s 1.2s}.ladder.in .coil{fill:rgba(255,40,0,.25)}
+
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.skill{padding:20px 22px;background:var(--p1);border:1px solid var(--line);position:relative;transform-style:preserve-3d;transition:transform .25s ease-out,border-color .3s}
+.skill:hover{border-color:var(--red)}
+.skill::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .7s .2s}
+.skill.in::before{transform:none}
+.skill h3{font-size:22px;margin-bottom:6px}
+.skill p{margin:0;color:var(--soft)}
+
+.edu{list-style:none;margin:0;padding:0 0 0 36px;position:relative}
+.edu::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.edu .fill{position:absolute;left:10px;top:6px;width:2px;height:0;background:var(--red);box-shadow:0 0 10px var(--glow)}
+.edu li{position:relative;padding:0 0 32px}
+.edu li::before{content:"";position:absolute;left:-32px;top:5px;width:14px;height:14px;background:#000;border:2px solid #444;transform:rotate(45deg);transition:all .4s}
+.edu li.on::before{background:var(--red);border-color:var(--glow);box-shadow:0 0 12px var(--glow)}
+.edu .when{font-weight:600;color:var(--glow);font-size:15px}
+.edu h3{font-size:24px;margin-top:2px}
+.edu p{margin:4px 0 0;color:var(--soft)}
+
+.certs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 40px;background:var(--p1);border:1px solid var(--line);padding:clamp(22px,3vw,36px)}
+.certs h3{font-size:26px;margin-bottom:6px}
+.certs p{margin:0;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:14.5px;padding:6px 12px;border:1px solid #3A3A3A;background:#000}
+
+.contact{background:#000;position:relative;border-top:1px solid var(--line)}
+.contact::before{content:"";position:absolute;top:0;left:0;right:0;height:10px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,#000 14px 28px);opacity:.9}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px 64px;align-items:start}
+.contact h2{font-size:clamp(40px,5.4vw,70px);max-width:15ch}
+.avail{display:flex;gap:12px;align-items:flex-start;color:#D6D6D6;max-width:46ch;margin:18px 0 0}
+.avail i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--glow);margin-top:8px;box-shadow:0 0 0 0 rgba(255,40,0,.7);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(255,40,0,0)}100%{box-shadow:0 0 0 0 rgba(255,40,0,0)}}
+.mail{margin-top:34px;padding:24px;background:linear-gradient(135deg,#1A0000,#0A0A0A 70%);border:1px solid #3A0A0A;border-left:4px solid var(--red)}
+.mail small{display:block;color:var(--soft);font-size:14px}
+.mail>a{display:block;font:800 clamp(26px,3.2vw,40px)/1.1 "Saira Condensed",sans-serif;text-decoration:none;color:#fff;overflow-wrap:normal;margin:4px 0 18px}
+.mail>a:hover{color:var(--glow)}
+.mail button{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:15px}
+.copied{margin:10px 0 0;font-size:14px;color:var(--glow);min-height:1.4em}
+.clist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.clist li{position:relative;display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:4px 16px;padding:18px 0 18px 16px;border-bottom:1px solid var(--line);transition:background .25s}
+.clist li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red);transform:scaleY(0);transition:transform .25s}
+.clist li:hover{background:#0E0E0E}.clist li:hover::before{transform:none}
+.clist span{color:var(--soft);font-size:14.5px;padding-top:2px}
+.clist a,.clist b{font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.clist a:hover{color:var(--glow)}
+footer{background:#000;color:#8A8A8A;font-size:14px;padding:22px max(5vw,18px);border-top:1px solid var(--line)}
+
+@media(max-width:860px){
+  .proj,.certs,.sec-head,.cgrid{grid-template-columns:minmax(0,1fr)}
+  .facts{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
+  .ladder{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:600px){
+  nav .links a{padding:8px 8px;font-size:14px}
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .hud{top:auto;bottom:16px;right:18px}
+  .cue{display:none}
+  .clist li{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1!important;transform:none!important;transition:none!important}
+  .proj,.skill{transform:none!important}
+}
+</style>
+</head>
+<body>
+<div id="prog" aria-hidden="true"></div>
+<nav id="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="me" href="#hero"><i></i>Shabaz Ahmed</a>
+    <div class="links">
+      <a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#education">Education</a><a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<section id="hero" aria-label="Introduction">
+  <div class="stick">
+    <canvas id="gl" aria-label="3D model of the hospital floor from the autonomous navigation project. Scrolling drives the robot from reception to the pharmacy, around a trolley, to the ICU." role="img"></canvas>
+    <p class="nogl" id="nogl">The 3D view needs WebGL, which this browser has turned off.</p>
+    <div class="hud" id="hud" aria-live="polite">
+      <b id="hudStage">Leaving reception</b>
+      <div class="row"><span>Route</span><span>Reception → Pharmacy → ICU</span></div>
+      <div class="row"><span>Distance driven</span><span id="hudDist">0.0 m</span></div>
+      <div class="row"><span>Localisation</span><span>AMCL</span></div>
+      <div class="bar"><i id="hudBar"></i></div>
+    </div>
+    <div class="over">
+      <div class="wrap title" id="title">
+        <h1>Shabaz <span>Ahmed</span></h1>
+        <p>Robotics and AI engineer. M.Tech in Industrial Automation and Robotics at MIT Manipal, graduating Aug 2028.</p>
+        <div class="btns">
+          <a class="btn main" href="#projects">See my projects</a>
+          <a class="btn ghost" href="https://github.com/Shabaz1007">GitHub</a>
+          <a class="btn ghost" href="https://www.linkedin.com/in/shabaz-ahmed-panther-dev">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+    <div class="cue" id="cue">Scroll to drive the robot</div>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="wrap sec-head">
+    <h2 class="rv">About</h2>
+    <div class="about rv">
+      <p>I'm an M.Tech student in Industrial Automation and Robotics at Manipal Institute of Technology, with a BE in Robotics and Artificial Intelligence from JNNCE, Shimoga.</p>
+      <p>My core is robot kinematics, Jacobians and trajectory planning. I put that into practice with ROS 2, Gazebo and Nav2, most recently building a mobile robot that navigates a hospital on its own, the one you just drove. On the automation side, I program PLCs in ladder logic.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="projects" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="rv">Projects</h2><p class="rv">Move your pointer over a panel to tilt it.</p></div>
+    <div class="stage rv">
+      <article class="proj tilt">
+        <div class="txt">
+          <h3>Autonomous navigation mobile robot for hospital environments</h3>
+          <p class="kind">Major project, BE Robotics and AI</p>
+          <ul>
+            <li>Designed the robot in CAD and built its URDF model, then simulated it in Gazebo Harmonic using ROS 2 Jazzy.</li>
+            <li>Created a 30 m × 20 m hospital world with 8 zones and a matching navigation map.</li>
+            <li>Integrated a 2D LiDAR, a downward-tilted depth camera for low obstacles, and differential drive control.</li>
+            <li>Implemented Nav2 with AMCL localisation for point-to-point navigation, avoiding trolleys, wheelchairs and walking people, with automatic re-routing.</li>
+            <li>Added a SLAM Toolbox mapping mode and ran the full stack in Docker, demonstrating autonomous multi-stop missions between hospital zones.</li>
+          </ul>
+          <div class="tags"><span>ROS 2 Jazzy</span><span>Gazebo Harmonic</span><span>Nav2</span><span>AMCL</span><span>SLAM Toolbox</span><span>URDF</span><span>LiDAR</span><span>Depth camera</span><span>Docker</span></div>
+        </div>
+        <div class="facts">
+          <div class="fact"><b><span data-n="30">30</span> × <span data-n="20">20</span> m</b><span>hospital floor simulated</span></div>
+          <div class="fact"><b><span data-n="8">8</span> zones</b><span>from reception to the operating room</span></div>
+          <div class="fact"><b><span data-n="2">2</span> sensors</b><span>LiDAR and depth camera for obstacle detection</span></div>
+        </div>
+      </article>
+    </div>
+    <div class="stage rv">
+      <article class="proj tilt">
+        <div class="txt">
+          <h3>Automated garage door control system using PLC</h3>
+          <p class="kind">Mini project</p>
+          <ul>
+            <li>Designed PLC ladder logic to automate the opening and closing of a garage door.</li>
+            <li>Integrated IR sensors and limit switches as PLC inputs to detect the vehicle and stop the door at its end positions.</li>
+            <li>Drove a DC motor in both directions through an H-bridge circuit controlled by PLC outputs.</li>
+          </ul>
+          <div class="tags"><span>PLC</span><span>Ladder logic</span><span>IR sensors</span><span>Limit switches</span><span>H-bridge</span><span>DC motor</span></div>
+        </div>
+        <div class="ladder" id="ladder">
+          <svg viewBox="0 0 320 170" role="img" aria-label="Simplified ladder logic rung: the IR sensor and open limit switch drive the door-open motor output; it lights up when scrolled into view">
+            <g stroke-width="2.2" fill="none">
+              <path class="w" d="M14 10V160M306 10V160"/>
+              <path class="w e1" d="M14 50H56"/><path class="w e1" d="M56 36V64M76 36V64"/>
+              <path class="w e2" d="M76 50H136"/><path class="w e2" d="M136 36V64M156 36V64M152 36L140 64"/>
+              <path class="w e3" d="M156 50H230M266 50H306"/>
+              <circle class="w e3 coil" cx="248" cy="50" r="18"/>
+              <path class="w" d="M14 120H56M76 120H136M156 120H230M266 120H306M56 106V134M76 106V134M136 106V134M156 106V134"/>
+              <circle class="w" cx="248" cy="120" r="18"/>
+            </g>
+            <g fill="#E8E8E8" font-family="Inter, sans-serif" font-size="10.5" text-anchor="middle">
+              <text x="66" y="28">IR sensor</text><text x="146" y="28">Open limit</text><text x="248" y="53.5" font-weight="600" font-size="9">OPEN</text>
+              <text x="66" y="98">Timer done</text><text x="146" y="98">Closed limit</text><text x="248" y="123.5" font-weight="600" font-size="9">CLOSE</text>
+            </g>
+          </svg>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="skills" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="rv">Skills</h2><p class="rv">From robot mathematics through simulation to the code and tools that run it.</p></div>
+    <div class="skills" id="skillList"></div>
+  </div>
+</section>
+
+<section class="band" id="education" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="rv">Education</h2><p class="rv">Newest first.</p></div>
+    <ol class="edu" id="eduList"><span class="fill" id="eduFill"></span></ol>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap certs rv">
+    <div><h3>Certifications</h3><p>Verified on <a href="https://www.hackerrank.com/profile/shabazahmed1007">HackerRank</a>, including the Software Engineer Intern role certificate.</p></div>
+    <div class="chips" id="certList"></div>
+  </div>
+</section>
+
+<section class="band contact" id="contact">
+  <div class="wrap cgrid">
+    <div class="cl">
+      <h2 class="rv">Looking for a robotics or automation engineer?</h2>
+      <p class="rv avail"><i></i>Open to internships and full-time roles in robotics, autonomous systems and industrial automation.</p>
+      <div class="rv mail">
+        <small>Email me at</small>
+        <a href="mailto:shabazahmed1007@gmail.com">shabazahmed1007<wbr>@gmail.com</a>
+        <div class="btns">
+          <a class="btn main" href="mailto:shabazahmed1007@gmail.com">Write an email</a>
+          <button class="btn ghost" id="copyMail" type="button">Copy email</button>
+        </div>
+        <p class="copied" id="copied" aria-live="polite"></p>
+      </div>
+    </div>
+    <ul class="clist" id="clist">
+      <li class="rv"><span>College email</span><a href="mailto:shabaz.mitmpl2026@learner.manipal.edu">shabaz.mitmpl2026<wbr>@learner.manipal.edu</a></li>
+      <li class="rv"><span>Phone</span><a href="tel:+918618164670">+91 86181 64670</a></li>
+      <li class="rv"><span>LinkedIn</span><a href="https://www.linkedin.com/in/shabaz-ahmed-panther-dev">shabaz-ahmed-panther-dev</a></li>
+      <li class="rv"><span>GitHub</span><a href="https://github.com/Shabaz1007">Shabaz1007</a></li>
+      <li class="rv"><span>Based in</span><b>Shimoga and Manipal, Karnataka</b></li>
+      <li class="rv"><span>Languages</span><b>English, Hindi, Kannada</b></li>
+    </ul>
+  </div>
+</section>
+<footer><div class="wrap">© 2026 Shabaz Ahmed</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = v => Math.max(0, Math.min(1, v));
+
+  // ---------- content ----------
+  const skills = [
+    ['Robotics fundamentals','Forward and inverse kinematics, Jacobians, differential motion, trajectory planning'],
+    ['Robot software and simulation','ROS 2 (Jazzy), Gazebo Harmonic, RViz, URDF/Xacro modelling'],
+    ['Navigation and perception','Nav2, SLAM Toolbox, AMCL localisation, path planning, obstacle avoidance, 2D LiDAR and depth camera integration'],
+    ['Robot design','CAD modelling, differential drive mobile robots'],
+    ['Industrial automation','PLC programming (ladder logic), IR sensors, limit switches, DC motor control, H-bridge drivers'],
+    ['Programming','Python, JavaScript, SQL, Bash scripting'],
+    ['Tools and platforms','Docker, Linux (Ubuntu)'],
+    ['AI and web','Machine learning techniques, HTML, CSS, React']
+  ];
+  document.getElementById('skillList').innerHTML = skills.map(([h,p]) => `<div class="skill rv tilt"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+  const edu = [
+    ['2026 – Aug 2028 (in progress)','Master of Technology (M.Tech), Industrial Automation and Robotics','Manipal Institute of Technology (MIT), Manipal Academy of Higher Education, Manipal'],
+    ['2022 – 2026','Bachelor of Engineering (BE), Robotics and Artificial Intelligence','Jawaharlal Nehru New College of Engineering (JNNCE), VTU, Shimoga'],
+    ['2022','Pre-University Course (PUC)','Sri Aurobindo PU College, Shimoga']
+  ];
+  document.getElementById('eduList').insertAdjacentHTML('beforeend', edu.map(([w,d,i]) => `<li class="rv"><div class="when">${esc(w)}</div><h3>${esc(d)}</h3><p>${esc(i)}</p></li>`).join(''));
+  const certs = ['Software Engineer Intern (role)','Problem Solving (Intermediate)','JavaScript (Intermediate)','SQL (Intermediate)','Problem Solving (Basic)','JavaScript (Basic)','SQL (Basic)','CSS (Basic)','C# (Basic)'];
+  document.getElementById('certList').innerHTML = certs.map(c => `<span class="rv">${esc(c)}</span>`).join('');
+
+  ['#skillList','#certList','#clist'].forEach(sel => document.querySelectorAll(sel).forEach(g => [...g.children].forEach((el,i) => el.style.transitionDelay = (i*0.07)+'s')));
+
+  const cb = document.getElementById('copyMail'), cmsg = document.getElementById('copied');
+  cb.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('shabazahmed1007@gmail.com'); cmsg.textContent = 'Email copied.'; }
+    catch (e) { cmsg.textContent = 'Copy is blocked here. The address is shabazahmed1007@gmail.com'; }
+    setTimeout(() => cmsg.textContent = '', 3500);
+  });
+
+  // ---------- reveal + counters ----------
+  const count = el => { if (reduce) return; const end = +el.dataset.n, t0 = performance.now();
+    const step = t => { const k = Math.min(1,(t-t0)/900); el.textContent = Math.round(end*(1-Math.pow(1-k,3))); if (k<1) requestAnimationFrame(step); };
+    el.textContent = '0'; requestAnimationFrame(step); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+    e.target.classList.add('in'); e.target.querySelectorAll('[data-n]').forEach(count); io.unobserve(e.target); }),
+    { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.rv, #ladder').forEach(el => io.observe(el));
+
+  // ---------- pointer tilt ----------
+  if (!reduce && matchMedia('(hover: hover)').matches) {
+    document.addEventListener('pointermove', e => {
+      const t = e.target.closest && e.target.closest('.tilt'); if (!t) return;
+      const r = t.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
+      const k = t.classList.contains('proj') ? 7 : 10;
+      t.style.transform = `rotateY(${x*k}deg) rotateX(${-y*k}deg)`;
+    });
+    document.addEventListener('pointerout', e => { const t = e.target.closest && e.target.closest('.tilt');
+      if (t && !t.contains(e.relatedTarget)) t.style.transform = ''; });
+  }
+
+  // ---------- page scroll UI ----------
+  const prog = document.getElementById('prog'), nav = document.getElementById('nav');
+  const hero = document.getElementById('hero'), title = document.getElementById('title'), cue = document.getElementById('cue');
+  const hud = document.getElementById('hud'), hudStage = document.getElementById('hudStage'), hudDist = document.getElementById('hudDist'), hudBar = document.getElementById('hudBar');
+  const eduList = document.getElementById('eduList'), eduFill = document.getElementById('eduFill');
+  const links = [...document.querySelectorAll('nav .links a')], secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  let heroP = 0;
+
+  // ---------- route (map units: 300 x 200 = 30 m x 20 m) ----------
+  const RP = [[37,100],[120,100],[130,92],[130,58],[130,92],[140,100],[160,100],[172,108],[186,117],[196,117],[204,125],[204,150]];
+  const segLen = []; let total = 0;
+  for (let i = 1; i < RP.length; i++) { const d = Math.hypot(RP[i][0]-RP[i-1][0], RP[i][1]-RP[i-1][1]); segLen.push(d); total += d; }
+  const pharmAt = (segLen[0]+segLen[1]+segLen[2]) / total;
+  const stageText = p => p < .02 ? 'Leaving reception' : p < pharmAt - .02 ? 'Driving to the pharmacy' : p < pharmAt + .03 ? 'At the pharmacy'
+    : p < .62 ? 'Heading to the ICU' : p < .82 ? 'Trolley detected, re-routing' : p < .995 ? 'Entering the ICU' : 'Reached the ICU';
+
+  const onScroll = () => {
+    const vh = innerHeight, y = scrollY, max = document.documentElement.scrollHeight - vh;
+    prog.style.transform = `scaleX(${max > 0 ? y/max : 0})`;
+    const hr = hero.getBoundingClientRect();
+    heroP = clamp(-hr.top / (hr.height - vh));
+    nav.classList.toggle('solid', hr.bottom < 80);
+    title.style.opacity = reduce ? 1 : clamp(1 - heroP * 3.2);
+    title.style.pointerEvents = heroP > .25 ? 'none' : '';
+    cue.style.opacity = heroP > .05 ? 0 : 1;
+    hud.classList.toggle('show', heroP > .12 && hr.bottom > 120);
+    const er = eduList.getBoundingClientRect(), ep = clamp((vh*.65 - er.top) / er.height);
+    eduFill.style.height = (ep * (er.height - 12)) + 'px';
+    eduList.querySelectorAll('li').forEach(li => li.classList.toggle('on', li.getBoundingClientRect().top < vh*.65));
+    let cur = -1; secs.forEach((s,i) => { if (s && s.getBoundingClientRect().top < vh*.4) cur = i; });
+    links.forEach((a,i) => a.classList.toggle('on', i === cur));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
+
+  // ---------- 3D scene ----------
+  const canvas = document.getElementById('gl');
+  let ok = !!window.THREE;
+  let renderer;
+  try { if (ok) renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { ok = false; }
+  if (!ok) { document.getElementById('nogl').style.display = 'block'; }
+  else {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x000000, 28, 70);
+    const cam = new THREE.PerspectiveCamera(45, 1, .1, 200);
+    const W = (x, y) => new THREE.Vector3(x/10 - 15, 0, y/10 - 10);
+
+    scene.add(new THREE.AmbientLight(0xffffff, .28));
+    const key = new THREE.DirectionalLight(0xffffff, .7); key.position.set(-10, 20, 12); scene.add(key);
+    const rim = new THREE.DirectionalLight(0xff2800, .55); rim.position.set(12, 6, -14); scene.add(rim);
+
+    // floor + grid
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: .9 }));
+    floor.rotation.x = -Math.PI/2; floor.position.y = -.01; scene.add(floor);
+    const grid = new THREE.GridHelper(30, 30, 0x5a0000, 0x2a0000); grid.position.y = .002; grid.scale.z = 20/30; scene.add(grid);
+    const corridor = new THREE.Mesh(new THREE.PlaneGeometry(30, 3), new THREE.MeshStandardMaterial({ color: 0x140000, roughness: .8 }));
+    corridor.rotation.x = -Math.PI/2; corridor.position.y = .004; scene.add(corridor);
+
+    // walls
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: .6, metalness: .2 });
+    const edgeMat = new THREE.MeshBasicMaterial({ color: 0xd40000 });
+    const H = 1.1, T = .1;
+    const wall = (x1, y1, x2, y2) => {
+      const a = W(x1,y1), b = W(x2,y2), len = a.distanceTo(b) + T;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(x1 === x2 ? T : len, H, x1 === x2 ? len : T), wallMat);
+      m.position.set((a.x+b.x)/2, H/2, (a.z+b.z)/2); scene.add(m);
+      const e = new THREE.Mesh(new THREE.BoxGeometry(x1 === x2 ? T+.02 : len, .04, x1 === x2 ? len : T+.02), edgeMat);
+      e.position.set(m.position.x, H, m.position.z); scene.add(e);
+    };
+    [[0,0,300,0],[300,0,300,200],[0,200,300,200],[0,0,0,200]].forEach(w => wall(...w));
+    [[0,30],[45,122],[137,180],[195,255],[270,300]].forEach(([a,b]) => wall(a,85,b,85));
+    [[0,30],[45,105],[120,180],[195,255],[270,300]].forEach(([a,b]) => wall(a,115,b,115));
+    [75,150,225].forEach(x => { wall(x,0,x,85); wall(x,115,x,200); });
+
+    // furniture
+    const furnMat = new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: .5, metalness: .3 });
+    [[10,10,40,10],[85,10,8,45],[140,10,6,42],[160,12,50,8],[235,10,55,8],[235,45,55,8],[8,130,22,12],[8,160,22,12],[45,130,22,12],[45,160,22,12],
+     [83,130,22,12],[83,160,22,12],[120,130,22,12],[160,175,22,12],[200,175,18,12],[250,145,26,14]].forEach(([x,y,w,h]) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w/10, .55, h/10), furnMat);
+      m.position.set(x/10 + w/20 - 15, .275, y/10 + h/20 - 10); scene.add(m);
+    });
+
+    // room labels
+    const label = (txt, x, y) => {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+      const g = c.getContext('2d'); g.font = '600 64px Inter, sans-serif'; g.fillStyle = '#EDEDED'; g.textBaseline = 'middle'; g.fillText(txt, 8, 64);
+      const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+      m.rotation.x = -Math.PI/2; const p = W(x, y); m.position.set(p.x + 2, .02, p.z); scene.add(m);
+    };
+    [['Reception',8,74],['Pharmacy',80,74],['Laboratory',156,74],['Store',232,74],['Ward A',8,190],['Ward B',80,190],['ICU',156,190],['Operating room',232,190]].forEach(l => label(...l));
+
+    // obstacles (not on the map)
+    const obMat = new THREE.MeshStandardMaterial({ color: 0xff2800, emissive: 0xd40000, emissiveIntensity: .8 });
+    const trolley = new THREE.Mesh(new THREE.BoxGeometry(1, .9, .9), obMat); const tp = W(181, 98); trolley.position.set(tp.x, .45, tp.z); scene.add(trolley);
+    const person = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, 1.7, 16), obMat); const pp = W(62, 108); person.position.set(pp.x, .85, pp.z); scene.add(person);
+    const halo = (pos, r) => { const m = new THREE.Mesh(new THREE.RingGeometry(r*.4, r, 40), new THREE.MeshBasicMaterial({ color: 0xff2800, transparent: true, opacity: .35, side: THREE.DoubleSide }));
+      m.rotation.x = -Math.PI/2; m.position.set(pos.x, .01, pos.z); scene.add(m); return m; };
+    const halos = [halo(tp, 1.4), halo(pp, .9)];
+
+    // goal markers
+    [[37,100],[130,58],[204,150]].forEach(([x,y]) => { const m = new THREE.Mesh(new THREE.TorusGeometry(.35, .05, 8, 32), edgeMat); const p = W(x,y); m.rotation.x = -Math.PI/2; m.position.set(p.x, .03, p.z); scene.add(m); });
+
+    // route + trail
+    const curve = new THREE.CurvePath();
+    for (let i = 1; i < RP.length; i++) curve.add(new THREE.LineCurve3(W(...RP[i-1]).setY(.08), W(...RP[i]).setY(.08)));
+    const SEG = 600, RAD = 8;
+    const tube = new THREE.TubeGeometry(curve, SEG, .07, RAD, false);
+    const trail = new THREE.Mesh(tube, new THREE.MeshBasicMaterial({ color: 0xff2800 })); scene.add(trail);
+    const ghost = new THREE.Mesh(new THREE.TubeGeometry(curve, SEG, .03, 6, false), new THREE.MeshBasicMaterial({ color: 0x551010 })); scene.add(ghost);
+
+    // robot: body, lidar, wheels, scan ring
+    const bot = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(.45, .5, .45, 32), new THREE.MeshStandardMaterial({ color: 0xd40000, metalness: .55, roughness: .3 }));
+    body.position.y = .32; bot.add(body);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .05, 32), new THREE.MeshStandardMaterial({ color: 0x111111, metalness: .7, roughness: .3 }));
+    top.position.y = .57; bot.add(top);
+    const lidar = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .14, 20), new THREE.MeshStandardMaterial({ color: 0x0a0a0a, metalness: .8, roughness: .2 }));
+    lidar.position.y = .67; bot.add(lidar);
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(.12, .1, .2), new THREE.MeshBasicMaterial({ color: 0xffffff })); nose.position.set(.42, .38, 0); bot.add(nose);
+    [-1, 1].forEach(s => { const w = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .08, 20), new THREE.MeshStandardMaterial({ color: 0x080808 }));
+      w.rotation.x = Math.PI/2; w.position.set(0, .16, s*.5); bot.add(w); });
+    const scan = new THREE.Mesh(new THREE.RingGeometry(.6, 2.6, 64, 1, 0, Math.PI*1.4), new THREE.MeshBasicMaterial({ color: 0xff2800, transparent: true, opacity: .14, side: THREE.DoubleSide, depthWrite: false }));
+    scan.rotation.x = -Math.PI/2; scan.position.y = .03; bot.add(scan);
+    const glow = new THREE.PointLight(0xff2800, 1.4, 7); glow.position.y = 1.2; bot.add(glow);
+    scene.add(bot);
+
+    const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); };
+    addEventListener('resize', resize); resize();
+
+    let shown = 0, last = performance.now(), visible = true;
+    cam.position.set(0, cam.aspect < .9 ? 40 : 24, cam.aspect < .9 ? 26 : 19); cam.lookAt(0, 0, 0);
+    const over = new THREE.Vector3(0, 0, 0), tmp = new THREE.Vector3(), look = new THREE.Vector3();
+    const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2;
+
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = Math.min(.05, (now - last)/1000); last = now;
+      visible = hero.getBoundingClientRect().bottom > 0; if (!visible) return;
+      const target = reduce ? 1 : clamp(heroP / .92);
+      shown += (target - shown) * (reduce ? 1 : Math.min(1, dt*6));
+      const u = Math.max(.0001, Math.min(.9999, shown));
+      const pos = curve.getPointAt(u), tan = curve.getTangentAt(u);
+      bot.position.set(pos.x, 0, pos.z);
+      bot.rotation.y = Math.atan2(-tan.z, tan.x);
+      lidar.rotation.y += dt*8; scan.rotation.z += dt*2.5;
+      tube.setDrawRange(0, Math.floor(u*SEG) * RAD * 6);
+      const pulse = .5 + .5*Math.sin(now/400);
+      halos.forEach(h => { h.material.opacity = .15 + .3*pulse; h.scale.setScalar(.9 + .2*pulse); });
+      obMat.emissiveIntensity = .5 + .5*pulse;
+
+      // camera: overview -> chase -> settle above ICU
+      const narrow = cam.aspect < .9;
+      const k = ease(clamp(shown/.35));
+      const ov = new THREE.Vector3(Math.sin(now/9000)*2, narrow ? 40 : 24, narrow ? 26 : 19);
+      const back = new THREE.Vector3(-Math.cos(bot.rotation.y), 0, Math.sin(bot.rotation.y));
+      const chase = tmp.copy(bot.position).addScaledVector(back, -6.5).add(new THREE.Vector3(0, narrow ? 6 : 4.2, 0)).add(new THREE.Vector3(2.5, 0, 3));
+      const endBlend = ease(clamp((shown - .9)/.1));
+      const settle = new THREE.Vector3(bot.position.x + 6, 12, bot.position.z + 9);
+      const camPos = ov.clone().lerp(chase, k).lerp(settle, endBlend);
+      cam.position.lerp(camPos, reduce ? 1 : Math.min(1, dt*4));
+      look.copy(over).lerp(bot.position, k);
+      cam.lookAt(look);
+
+      const m = shown * total / 10;
+      hudStage.textContent = stageText(shown);
+      hudDist.textContent = m.toFixed(1) + ' m of ' + (total/10).toFixed(1) + ' m';
+      hudBar.style.width = (shown*100).toFixed(1) + '%';
+      renderer.render(scene, cam);
+    };
+    requestAnimationFrame(frame);
+  }
+}
+</script>
+</body>
+</html>
